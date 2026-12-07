@@ -83,6 +83,9 @@ bool map_pack(CardPack p, Slot *s, std::string *why)
         *why = path + ": " + strerror(errno);
         return false;
     }
+    /* a line reads a few scattered glyphs: only their pages from the file,
+     * none around them */
+    madvise(map, len, MADV_RANDOM);
     const uint8_t *b = (const uint8_t *)map;
     const uint32_t count = get<uint32_t>(b + 12), bits = get<uint32_t>(b + 16);
     if (memcmp(b, "WOCF", 4) != 0 || get<uint16_t>(b + 4) != 1 || count == 0 || count > 65536 ||
