@@ -108,20 +108,13 @@ bool map_pack(CardPack p, Slot *s, std::string *why)
 
 }  // namespace
 
-const char *card_pack_tag(CardPack p)
-{
-    return kTags[(int)p];
-}
-
 const CardGlyph *card_pack_glyph(CardPack p, uint32_t cp, const CardFont **font)
 {
     Slot &s = g_slots[(int)p];
     if (!s.tried) {
         s.tried = true;
         std::string why;
-        if (map_pack(p, &s, &why))
-            log_info("card font %s: mapped, %zu glyphs", kTags[(int)p], s.font.count);
-        else
+        if (!map_pack(p, &s, &why))
             log_warn("card font %s: %s; its letters show as ?", kTags[(int)p], why.c_str());
     }
     if (!s.map)

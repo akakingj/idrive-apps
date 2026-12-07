@@ -39,9 +39,6 @@ enum class CardPack {
     Count,
 };
 
-/* The pack's tag: card-<tag>.font. */
-const char *card_pack_tag(CardPack p);
-
 /* The glyph of cp in pack p, mapping the pack at its first use; nullptr
  * where the pack has none, cannot be read, or the glyph's picture is past
  * the pack's end. *font gets the pack's font (its bits for card_glyph_px). */

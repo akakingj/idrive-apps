@@ -375,6 +375,15 @@ int main()
     int fit = 0;
     ok("text: one that fits is whole", points(card_line(road, "Av. Brasil", 999, &fit)).size() == 10 &&
                                            points(card_line(road, "Av. Brasil", fit, nullptr)).size() == 10);
+    {
+        int lw = 0;
+        std::string long_road;
+        for (int i = 0; i < 400; i++)
+            long_road += i % 7 ? "Rua " : "\xED\x85\x8C ";
+        const std::vector<CardRun> c = card_line(road, long_road, 200, &lw);
+        ok("text: a road name of 2,000 characters cut once, within the room",
+           lw <= 200 && lw > 150 && !c.empty() && c.back().g->cp == 0x2026);
+    }
     ok("text: nothing, no glyphs", card_line(road, "  ", 999, &w).empty() && w == 0);
 
     scripts_test();

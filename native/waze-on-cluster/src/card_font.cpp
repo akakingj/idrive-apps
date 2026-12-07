@@ -485,17 +485,25 @@ std::vector<CardRun> card_line(const CardFont &f, const std::string &utf8, int m
     std::vector<CardRun> runs = lay.lay(cps, cps.size(), false);
     if (width16(runs) > max_px * 16) {
         /* the longest start that fits with the ellipsis, cut before a
-         * letter that is not a mark, not after a space */
-        size_t keep = cps.size();
-        for (;;) {
-            if (keep > 0)
-                keep--;
-            while (keep > 0 && (thai_mark(cps[keep]) || cps[keep - 1] == ' ' || cps[keep - 1] == 0x200C))
-                keep--;
-            runs = lay.lay(cps, keep, true);
-            if (keep == 0 || width16(runs) <= max_px * 16)
-                break;
+         * letter that is not a mark, not after a space: a binary search
+         * of the cuts, a start's width growing with its length */
+        std::vector<size_t> cuts;
+        for (size_t k = 1; k < cps.size(); k++)
+            if (!thai_mark(cps[k]) && cps[k - 1] != ' ' && cps[k - 1] != 0x200C)
+                cuts.push_back(k);
+        std::vector<CardRun> best = lay.lay(cps, 0, true);
+        size_t lo = 0, hi = cuts.size();   /* the first lo cuts fit */
+        while (lo < hi) {
+            const size_t mid = (lo + hi + 1) / 2;
+            std::vector<CardRun> r = lay.lay(cps, cuts[mid - 1], true);
+            if (width16(r) <= max_px * 16) {
+                lo = mid;
+                best.swap(r);
+            } else {
+                hi = mid - 1;
+            }
         }
+        runs.swap(best);
     }
     if (width_px)
         *width_px = (width16(runs) + 15) / 16;
