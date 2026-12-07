@@ -383,6 +383,8 @@ struct Layout {
         std::vector<uint32_t> text(cps.begin(), cps.begin() + n);
         if (packs)
             text = arabic_joined(text);
+        else
+            text.erase(std::remove(text.begin(), text.end(), 0x200C), text.end());
         std::vector<uint32_t> shown;   /* each run's code point, for the order */
         std::vector<CardRun> runs;
         for (size_t i = 0; i < text.size(); i++) {
@@ -393,7 +395,7 @@ struct Layout {
             int dy = 0;
             /* a Thai tone mark over a vowel above, or over SARA AM's ring:
              * above it */
-            if (text[i] >= 0xE48 && text[i] <= 0xE4C && !runs.empty()) {
+            if (text[i] >= 0xE48 && text[i] <= 0xE4C && gf != &f && !runs.empty()) {
                 const CardGlyph *below = nullptr;
                 const CardFont *bf;
                 const uint32_t prev = shown.back();
@@ -458,13 +460,13 @@ std::vector<CardRun> card_line(const CardFont &f, const std::string &utf8, int m
             cp = ' ';
         if (cp >= 0xFF01 && cp <= 0xFF5E)
             cp -= 0xFEE0;   /* fullwidth ASCII */
-        if (dropped(cp) && cp != 0x200C)
+        if (dropped(cp) && (cp != 0x200C || space))
             continue;
         if (cp == ' ') {
             if (space)
                 continue;
             space = true;
-        } else {
+        } else if (cp != 0x200C) {
             space = false;
         }
         cps.push_back(cp);
@@ -485,11 +487,11 @@ std::vector<CardRun> card_line(const CardFont &f, const std::string &utf8, int m
     std::vector<CardRun> runs = lay.lay(cps, cps.size(), false);
     if (width16(runs) > max_px * 16) {
         /* the longest start that fits with the ellipsis, cut before a
-         * letter that is not a mark, not after a space: a binary search
+         * letter that is not a mark (nor SARA AM), not after a space: a binary search
          * of the cuts, a start's width growing with its length */
         std::vector<size_t> cuts;
         for (size_t k = 1; k < cps.size(); k++)
-            if (!thai_mark(cps[k]) && cps[k - 1] != ' ' && cps[k - 1] != 0x200C)
+            if (!thai_mark(cps[k]) && cps[k] != 0xE33 && cps[k - 1] != ' ' && cps[k - 1] != 0x200C)
                 cuts.push_back(k);
         std::vector<CardRun> best = lay.lay(cps, 0, true);
         size_t lo = 0, hi = cuts.size();   /* the first lo cuts fit */

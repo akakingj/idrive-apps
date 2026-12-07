@@ -290,6 +290,9 @@ static void scripts_test()
     ok("text: an accent written apart and a joiner dropped",
        points(card_line(road, u8"Café a‍b", 999, nullptr)) ==
            std::vector<uint32_t>({'C', 'a', 'f', 'e', ' ', 'a', 'b'}));
+    ok("text: ZWNJ at a line's start dropped, and in the distance's font",
+       points(card_line(road, u8" ‌ abc", 999, nullptr)) == std::vector<uint32_t>({'a', 'b', 'c'}) &&
+           points(card_line(dist, u8"200‌m", 999, nullptr)) == std::vector<uint32_t>({'2', '0', '0', 'm'}));
     ok("packs: each script's mapped once used",
        card_pack_mapped(CardPack::He) && card_pack_mapped(CardPack::Ar) && card_pack_mapped(CardPack::Th) &&
            card_pack_mapped(CardPack::Ka) && card_pack_mapped(CardPack::Hy));
@@ -329,6 +332,8 @@ static void scripts_test()
                points(card_line(road, u8"Մ", 999, nullptr)) == std::vector<uint32_t>({'?'}) &&
                points(card_line(road, u8"ก", 999, nullptr)) == std::vector<uint32_t>({'?'}) &&
                !card_pack_mapped(CardPack::He) && !card_pack_mapped(CardPack::Ka) && !card_pack_mapped(CardPack::Th));
+        ok("packs: a Thai tone mark's ? where its pack is not one, not raised",
+           card_line(road, u8"ที่", 999, nullptr).size() == 3 && card_line(road, u8"ที่", 999, nullptr)[2].dy == 0);
         m.road = u8"Մաշտոց ש რ ก";
         render_turn_card(m, &card);
         ok("packs: a card drawn with them all the same", !card.empty());
@@ -381,7 +386,7 @@ int main()
         for (int i = 0; i < 400; i++)
             long_road += i % 7 ? "Rua " : "\xED\x85\x8C ";
         const std::vector<CardRun> c = card_line(road, long_road, 200, &lw);
-        ok("text: a road name of 2,000 characters cut once, within the room",
+        ok("text: a road name of 1,600 bytes cut within the room",
            lw <= 200 && lw > 150 && !c.empty() && c.back().g->cp == 0x2026);
     }
     ok("text: nothing, no glyphs", card_line(road, "  ", 999, &w).empty() && w == 0);
