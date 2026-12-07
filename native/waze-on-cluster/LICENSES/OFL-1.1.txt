@@ -1,8 +1,16 @@
-Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+The turn card's packs of the road font's other scripts (fonts/card-*.font)
+are glyph pictures drawn from these fonts, and are under this license:
+
+Noto Sans CJK: Copyright 2014-2021 Adobe (http://www.adobe.com/).
+Noto Sans Hebrew: Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+Noto Sans Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+Noto Sans Thai: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
+Noto Sans Georgian: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)
+Noto Sans Armenian: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------
