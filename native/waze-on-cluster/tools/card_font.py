@@ -2,17 +2,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Writes src/card_font_data.cpp: the turn card's two fonts as antialiased
 glyph pictures (card_font.h), drawn once from Roboto (Apache License 2.0,
-LICENSES/Apache-2.0.txt) so the tool needs no font file or rasteriser on the
-car.
+LICENSES/Apache-2.0.txt) and, for Korean road names, Noto Sans CJK KR (SIL
+Open Font License 1.1, LICENSES/OFL-1.1.txt) so the tool needs no font file
+or rasteriser on the car.
 
-    python3 tools/card_font.py Roboto-Bold.ttf Roboto-Regular.ttf > src/card_font_data.cpp
+    python3 tools/card_font.py Roboto-Bold.ttf Roboto-Regular.ttf NotoSansCJK-Regular.ttc > src/card_font_data.cpp
 
-Roboto 2.137 (2017) made the committed file; Pillow draws the glyphs with
-FreeType. Each glyph is cropped to its ink and kept at 16 levels, two pixels
-a byte. The distance's font has ASCII and the ellipsis; the road's adds
-Latin-1, Latin Extended-A (the letters of European road names), Greek,
-Cyrillic, dashes and quotes; other accented Latin letters fold to their base
-letter (card_fold)."""
+Roboto 2.137 (2017) and Noto Sans CJK 2.004 (its KR face, found by name in
+the collection; NotoSansKR-Regular.otf does as well) made the committed file;
+Pillow draws the glyphs with FreeType. Each glyph is cropped to its ink and
+kept at 16 levels, two pixels a byte. The distance's font has ASCII and the
+ellipsis; the road's adds Latin-1, Latin Extended-A (the letters of European
+road names), Greek, Cyrillic, dashes and quotes from Roboto, and the 2,350
+Hangul syllables of KS X 1001 (the Korean everyday set: road names in Korean
+are written with them) from Noto, after Roboto's, each placed from the
+baseline as its own font puts it; other accented Latin letters fold to their
+base letter (card_fold), a syllable past the set is drawn as '?'."""
 import sys
 import unicodedata
 
@@ -27,12 +32,26 @@ DISTANCE_CHARS = ASCII + [0x2026]
 GREEK = [0x386] + list(range(0x388, 0x38B)) + [0x38C] + list(range(0x38E, 0x3A2)) + list(range(0x3A3, 0x3CF))
 CYRILLIC = list(range(0x400, 0x460)) + list(range(0x490, 0x4A0))
 ROAD_CHARS = ASCII + list(range(0xA0, 0x100)) + list(range(0x100, 0x180)) + GREEK + CYRILLIC + EXTRA
+# Korean: the 2,350 Hangul syllables of KS X 1001, from Noto Sans CJK KR
+HANGUL = sorted({ord(bytes([hi, lo]).decode('euc-kr')) for hi in range(0xB0, 0xC9) for lo in range(0xA1, 0xFF)})
 # accented Latin letters past the fonts: Latin Extended-B and Additional
 FOLDED = list(range(0x180, 0x250)) + list(range(0x1E00, 0x1F00))
 
 
-def glyphs(path, px, chars):
-    font = ImageFont.truetype(path, px)
+def korean_face(path, px):
+    """The KR face of a Noto Sans CJK collection, or the font itself (NotoSansKR)."""
+    for index in range(16):
+        try:
+            font = ImageFont.truetype(path, px, index=index)
+        except OSError:
+            break
+        if 'KR' in font.getname()[0].split():
+            return index
+    return 0
+
+
+def glyphs(path, px, chars, index=0):
+    font = ImageFont.truetype(path, px, index=index)
     ascent, descent = font.getmetrics()
     out = []
     for cp in chars:
@@ -60,8 +79,13 @@ def glyphs(path, px, chars):
     return ascent, descent, out
 
 
-def emit(name, path, px, chars, w):
+def emit(name, path, px, chars, w, more=None):
     ascent, descent, gl = glyphs(path, px, chars)
+    if more:
+        # (glyphs from another font, after these: their code points are past
+        # them, so the table stays in order; the line's ascent is this font's)
+        more_path, more_chars = more
+        gl += glyphs(more_path, px, more_chars, korean_face(more_path, px))[2]
     bits = bytearray()
     w(f'const CardGlyph k{name}Glyphs[] = {{\n')
     for cp, adv, x, y, gw, gh, packed in gl:
@@ -87,16 +111,18 @@ def fold_table(chars):
 
 
 def main():
-    if len(sys.argv) != 3:
-        sys.exit('usage: card_font.py Roboto-Bold.ttf Roboto-Regular.ttf > src/card_font_data.cpp')
+    if len(sys.argv) != 4:
+        sys.exit('usage: card_font.py Roboto-Bold.ttf Roboto-Regular.ttf NotoSansCJK-Regular.ttc > src/card_font_data.cpp')
     w = sys.stdout.write
-    w('// SPDX-License-Identifier: GPL-3.0-or-later AND Apache-2.0\n')
+    w('// SPDX-License-Identifier: GPL-3.0-or-later AND Apache-2.0 AND OFL-1.1\n')
     w('/* Written by tools/card_font.py: the turn card\'s fonts, drawn from\n'
       ' * Roboto (Copyright 2011 Google Inc., Apache License 2.0,\n'
-      ' * LICENSES/Apache-2.0.txt). Do not edit by hand. */\n')
+      ' * LICENSES/Apache-2.0.txt) and, for Hangul, Noto Sans CJK KR (Copyright\n'
+      ' * 2014-2021 Adobe, SIL Open Font License 1.1, LICENSES/OFL-1.1.txt).\n'
+      ' * Do not edit by hand. */\n')
     w('#include "card_font.h"\n\nnamespace woc {\n\nnamespace {\n\n')
     emit('Distance', sys.argv[1], DISTANCE_PX, DISTANCE_CHARS, w)
-    emit('Road', sys.argv[2], ROAD_PX, ROAD_CHARS, w)
+    emit('Road', sys.argv[2], ROAD_PX, ROAD_CHARS, w, (sys.argv[3], HANGUL))
     w('}  // namespace\n\n')
     w('const uint16_t kFold[][2] = {\n')
     table = fold_table(ROAD_CHARS)

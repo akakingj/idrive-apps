@@ -50,6 +50,10 @@ int main(int argc, char **argv)
         {Maneuver::ArriveRight, 0, "50 m", "Destino \xC3\xA0 direita"},
         {Maneuver::Other, 0, "70 m", "Balsa"},
         {Maneuver::Right, 0, "200 m", ""},
+        /* (Korean road names: Hangul from Noto Sans CJK KR, one syllable past its 2,350 as '?') */
+        {Maneuver::Right, 0, "300 m", "\xED\x85\x8C\xED\x97\xA4\xEB\x9E\x80\xEB\xA1\x9C"},
+        {Maneuver::KeepLeft, 0, "1,2 km", "\xEC\x98\xAC\xEB\xA6\xBC\xED\x94\xBD\xEB\x8C\x80\xEB\xA1\x9C \xEC\x9E\xA0\xEC\x8B\xA4 IC \xEB\xB0\xA9\xEB\xA9\xB4"},
+        {Maneuver::Left, 0, "150 m", "\xEA\xB0\x95\xEB\x82\xA8\xEB\x8C\x80\xEB\xA1\x9C 123\xEA\xB8\xB8 \xEB\x98\xA0\xEB\xA1\x9C"},
         {Maneuver::Left, 0, "1.234,5 km", "\xD0\x9B\xD0\xB5\xD0\xBD\xD0\xB8\xD0\xBD\xD1\x81\xD0\xBA\xD0\xB8\xD0\xB9 \xD0\xBF\xD1\x80\xD0\xBE\xD1\x81\xD0\xBF\xD0\xB5\xD0\xBA\xD1\x82 / Very long road name that will not fit"},
     };
     const int n = sizeof cases / sizeof cases[0], cols = 2, pad = 12;

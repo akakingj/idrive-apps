@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* Host test of the turn card (turn_card.h), its text (card_font.h) and
  * its setting (turn_card_setting.h): the kinds by name; the text decoded
- * from UTF-8, accents kept, a letter the font lacks folded or '?', a line
+ * from UTF-8, accents kept, Hangul in the road's font, a letter the font lacks folded or '?', a line
  * too wide cut with an ellipsis; a card with a plate, an arrow and text, a
  * plain mark for an arrow not known, and none for no manoeuvre; mirrored
  * arrows; roads not taken grey; a change of the distance alone touching
@@ -114,6 +114,19 @@ int main()
            w > 0);
     ok("text: Cyrillic in the road's font",
        points(card_line(road, "\xD0\x9C\xD0\xB8\xD1\x80", 999, nullptr)) == std::vector<uint32_t>({0x41C, 0x438, 0x440}));
+    /* (Hangul: the 2,350 syllables of KS X 1001, from Noto Sans CJK KR) */
+    ok("text: Korean in the road's font",
+       points(card_line(road, "\xED\x85\x8C\xED\x97\xA4\xEB\x9E\x80\xEB\xA1\x9C 123", 999, nullptr)) ==
+           std::vector<uint32_t>({0xD14C, 0xD5E4, 0xB780, 0xB85C, ' ', '1', '2', '3'}));
+    ok("text: a Hangul syllable past KS X 1001 as ?",
+       points(card_line(road, "\xEB\x98\xA0\xEB\xA1\x9C", 999, nullptr)) == std::vector<uint32_t>({'?', 0xB85C}));
+    {
+        const CardGlyph *ga = card_glyph(road, 0xAC00), *gh = card_glyph(road, 0xD79D), *gH = card_glyph(road, 'H');
+        ok("text: the road's Hangul as tall as a line, on its baseline",
+           ga && gh && gH && ga->h > gH->h && ga->h <= road.ascent + road.descent && ga->y < 0 && ga->y + ga->h > 0 &&
+               ga->y >= -road.ascent - 2 && gh->adv16 == ga->adv16);
+        ok("text: the distance's font has no Hangul", !card_glyph(dist, 0xAC00));
+    }
     ok("text: a Vietnamese letter folded, an emoji and a stray byte as ?",
        points(card_line(road, "\xE1\xBA\xBF \xF0\x9F\x9A\x97 a\xC3", 999, nullptr)) ==
            std::vector<uint32_t>({'e', ' ', '?', ' ', 'a', '?'}));

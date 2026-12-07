@@ -157,8 +157,10 @@ down the middle of the map, where every navigation app then puts it
 heavy white way to go, the roads not taken (a fork's other branch, the
 motorway left, a roundabout's ring) grey. The text is antialiased Roboto drawn ahead of time
 (`src/card_font.h`, `tools/card_font.py`; Apache License 2.0,
-`LICENSES/Apache-2.0.txt`), with Latin, Greek and Cyrillic letters; a line
-that does not fit ends in an ellipsis. `make build/host/turn_card_preview`
+`LICENSES/Apache-2.0.txt`), with Latin, Greek and Cyrillic letters, and the
+road names' Hangul from Noto Sans CJK KR (the 2,350 syllables of KS X 1001;
+SIL Open Font License 1.1, `LICENSES/OFL-1.1.txt`); a letter it lacks is a
+`?`, and a line that does not fit ends in an ellipsis. `make build/host/turn_card_preview`
 writes every kind of card as one picture.
 
 What it shows is the BMW navigation's next manoeuvre as the cluster's route

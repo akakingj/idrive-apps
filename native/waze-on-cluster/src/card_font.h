@@ -4,10 +4,11 @@
  * needs.
  *
  * The glyphs are drawn ahead of time from Roboto (tools/card_font.py writes
- * card_font_data.cpp; Apache License 2.0, LICENSES/Apache-2.0.txt), at 16
- * levels of coverage: nothing to read or rasterise on the car. The distance's
- * font has ASCII; the road's adds Latin-1, Latin Extended-A, Greek and
- * Cyrillic. A letter the font lacks is drawn as its base letter when it is
+ * card_font_data.cpp; Apache License 2.0, LICENSES/Apache-2.0.txt) and, for
+ * Hangul, Noto Sans CJK KR (SIL Open Font License 1.1, LICENSES/OFL-1.1.txt),
+ * at 16 levels of coverage: nothing to read or rasterise on the car. The
+ * distance's font has ASCII; the road's adds Latin-1, Latin Extended-A, Greek,
+ * Cyrillic and the 2,350 Hangul syllables of KS X 1001. A letter the font lacks is drawn as its base letter when it is
  * an accented Latin one (card_fold), anything else as '?'. */
 #ifndef WOC_CARD_FONT_H
 #define WOC_CARD_FONT_H
